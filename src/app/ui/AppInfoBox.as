@@ -2,12 +2,12 @@ package app.ui
 {
 	import app.ui.buttons.*;
 	import app.data.*;
+	import app.shared.utils.ToolsLauncher;
 	import com.fewfre.display.*;
 	import com.fewfre.events.*;
 	import com.fewfre.utils.*;
 	import flash.display.*;
 	import flash.net.*;
-	import ext.ParentApp;
 
 	public class AppInfoBox extends MovieClip
 	{
@@ -27,9 +27,9 @@ package app.ui
 			
 			_setupTextTray();
 			
-			if(ParentApp.reopenSelectionLauncher()) {
+			if(ToolsLauncher.canReopenSelectionLauncher) {
 				btn = addChild(new ScaleButton({ x:-30, y:-28, obj_scale:0.5, obj:new $BackArrow(), origin:0.5 })) as ScaleButton;
-				btn.addEventListener(ButtonBase.CLICK, function(){ ParentApp.reopenSelectionLauncher()(); });
+				btn.addEventListener(ButtonBase.CLICK, function(e:*):void{ ToolsLauncher.reopenSelectionLauncher(); });
 			}
 			
 			_addEventListeners();

@@ -1,6 +1,7 @@
 package app
 {
 	import app.data.*;
+	import app.shared.utils.ToolsLauncher;
 	import app.ui.LoaderDisplay;
 	import app.world.World;
 	
@@ -32,6 +33,7 @@ package app
 		
 		private function _start(...args:*) {
 			Fewf.init(stage, this.loaderInfo.parameters.swfUrlBase);
+			ToolsLauncher.init(this.loaderInfo);
 			
 			stage.align = StageAlign.TOP;
 			stage.scaleMode = StageScaleMode.SHOW_ALL;

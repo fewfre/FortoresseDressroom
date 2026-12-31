@@ -7,13 +7,13 @@ package com.fewfre.utils
 	import flash.geom.*;
 	import flash.net.*;
 	import flash.net.FileReference;
+	import flash.system.ApplicationDomain;
+	import flash.system.Capabilities;
 	import flash.utils.getDefinitionByName;
 	import flash.utils.ByteArray;
-	import ext.ParentAppSystem;
 	// import flash.media.CameraRoll;
 	// import flash.events.PermissionEvent;
 	// import flash.permissions.PermissionStatus;
-	// import flash.system.Capabilities;
 	
 	public class FewfDisplayUtils
 	{
@@ -60,6 +60,15 @@ package com.fewfre.utils
 			Fewf.stage.addChild(text);
 		}
 		
+		// Looks up an AIR only class (ex: "flash.media.CameraRoll") at runtime instead of importing it; null if unavailable
+		// (player type is checked too, in case another player like Ruffle defines AIR classes as stubs)
+		private static function _getAirClass(pClassName:String) : Class {
+			var tIsAir:Boolean = Capabilities.playerType == "Desktop"; // AIR reports "Desktop" on every platform, mobile included
+			if(!tIsAir) return null;
+			var tDomain:ApplicationDomain = ApplicationDomain.currentDomain;
+			return tDomain.hasDefinition(pClassName) ? tDomain.getDefinition(pClassName) as Class : null;
+		}
+		
 		// Converts the image to a PNG bitmap and prompts the user to save.
 		public static function saveAsPNG(pObj:DisplayObject, pName:String, pScale:Number=1) : void {
 			if(!pObj){ return; }
@@ -81,10 +90,10 @@ package com.fewfre.utils
 			// }
 			
 			try {
-				var CameraRoll = ParentAppSystem.getCameraRollClass();
+				var CameraRoll:Class = _getAirClass("flash.media.CameraRoll");
 				if(!!CameraRoll && CameraRoll.supportsAddBitmapData) {
 					( new CameraRoll() ).addBitmapData(tBitmap);
-				// var File = ParentAppSystem.getFileClass();
+				// var File = _getAirClass("flash.filesystem.File");
 				// if(!!File) {
 					
 					// var bytes = PNGEncoder.encode(tBitmap);
@@ -107,14 +116,14 @@ package com.fewfre.utils
 			// catch(e){
 			// 		handleErrorMessage(e);
 			// 	// try {
-			// 	// 	var CameraRoll = ParentAppSystem.getCameraRollClass();
-			// 	// 	// var PermissionStatus = ParentAppSystem.getPermissionStatusClass();
+			// 	// 	var CameraRoll = _getAirClass("flash.media.CameraRoll");
+			// 	// 	// var PermissionStatus = _getAirClass("flash.permissions.PermissionStatus");
 			// 	// 	if(!!CameraRoll && CameraRoll.supportsAddBitmapData && CameraRoll.permissionStatus == "granted") {
 			// 	// 		( new CameraRoll() ).addBitmapData(tBitmap);
 			// 	// 	}
 			// 	// 	// else {
-			// 	// 	// 	var File = ParentAppSystem.getFileClass();
-			// 	// 	// 	var FileStream = ParentAppSystem.getFileStreamClass();
+			// 	// 	// 	var File = _getAirClass("flash.filesystem.File");
+			// 	// 	// 	var FileStream = _getAirClass("flash.filesystem.FileStream");
 			// 	// 	// 	if(!!File && !FileStream && File.permissionStatus == "granted") {
 			// 	// 	// 		var file:*/*File*/ = File.applicationStorageDirectory.resolvePath("MyDrawing.png");
 			// 	// 	// 		var stream:*/*FileStream*/ = new FileStream();
@@ -131,10 +140,10 @@ package com.fewfre.utils
 		}
 		
 		// private static function _saveAsFileStream(bytes:ByteArray, pName:String) : void {
-		// 	var File = ParentAppSystem.getFileClass();
-		// 	var FileStream = ParentAppSystem.getFileStreamClass();
-		// 	var PermissionStatus = ParentAppSystem.getPermissionStatusClass();
-		// 	var PermissionEvent = ParentAppSystem.getPermissionEventClass();
+		// 	var File = _getAirClass("flash.filesystem.File");
+		// 	var FileStream = _getAirClass("flash.filesystem.FileStream");
+		// 	var PermissionStatus = _getAirClass("flash.permissions.PermissionStatus");
+		// 	var PermissionEvent = _getAirClass("flash.events.PermissionEvent");
 			
 		// 	var file:* = File.documentsDirectory.resolvePath(pName+".png");
 		// 	if(File.permissionStatus == PermissionStatus.GRANTED || File.permissionStatus == PermissionStatus.ONLY_WHEN_IN_USE) {

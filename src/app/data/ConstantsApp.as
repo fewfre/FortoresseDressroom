@@ -13,7 +13,7 @@ package app.data
 		* General
 		*****************************/
 		public static const VERSION					: String = "1.7";
-		public static const SOURCE_URL				: String = "https://github.com/fewfre/FortoresseDressroom/blob/master/changelog";
+		public static const SOURCE_URL				: String = "https://github.com/fewfre/FortoresseDressroom/blob/master/CHANGELOG.md";
 		
 		public static const DEFAULT_SKIN_ID			: String = "0F";
 		public static const DEFAULT_POSE_ID			: int = 11;

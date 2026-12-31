@@ -40,7 +40,7 @@ package app.ui.lang
 			* Background
 			*****************************/
 			var tWidth:Number = 500, tHeight:Number = 200;
-			_tray = addChild(new RoundedRectangle({ x:0, y:0, width:tWidth, height:tHeight, origin:0.5 }));
+			_tray = addChild(new RoundedRectangle({ x:0, y:0, width:tWidth, height:tHeight, origin:0.5 })) as RoundedRectangle;
 			_tray.drawSimpleGradient(ConstantsApp.COLOR_TRAY_GRADIENT, 15, ConstantsApp.COLOR_TRAY_B_1, ConstantsApp.COLOR_TRAY_B_2, ConstantsApp.COLOR_TRAY_B_3);
 			
 			/****************************
@@ -66,18 +66,19 @@ package app.ui.lang
 			/****************************
 			* Close Button
 			*****************************/
-			var tCloseButton:ScaleButton = addChild(new ScaleButton({ x:tWidth*0.5 - 5, y:-tHeight*0.5 + 5, obj:new MovieClip() }));
+			var tCloseIcon:MovieClip = new MovieClip();
+			var tCloseButton:ScaleButton = addChild(new ScaleButton({ x:tWidth*0.5 - 5, y:-tHeight*0.5 + 5, obj:tCloseIcon })) as ScaleButton;
 			tCloseButton.addEventListener(ButtonBase.CLICK, _onCloseClicked);
 			
 			var tSize:Number = 10;
-			tCloseButton.Image.graphics.beginFill(0x000000, 0);
-			tCloseButton.Image.graphics.drawRect(-tSize*2, -tSize*2, tSize*4, tSize*4);
-			tCloseButton.Image.graphics.endFill();
-			tCloseButton.Image.graphics.lineStyle(8, 0xFFFFFF, 1, true);
-			tCloseButton.Image.graphics.moveTo(-tSize, -tSize);
-			tCloseButton.Image.graphics.lineTo(tSize, tSize);
-			tCloseButton.Image.graphics.moveTo(tSize, -tSize);
-			tCloseButton.Image.graphics.lineTo(-tSize, tSize);
+			tCloseIcon.graphics.beginFill(0x000000, 0);
+			tCloseIcon.graphics.drawRect(-tSize*2, -tSize*2, tSize*4, tSize*4);
+			tCloseIcon.graphics.endFill();
+			tCloseIcon.graphics.lineStyle(8, 0xFFFFFF, 1, true);
+			tCloseIcon.graphics.moveTo(-tSize, -tSize);
+			tCloseIcon.graphics.lineTo(tSize, tSize);
+			tCloseIcon.graphics.moveTo(tSize, -tSize);
+			tCloseIcon.graphics.lineTo(-tSize, tSize);
 		}
 		
 		private function _getFlagImage(pLangData:Object) : MovieClip {

@@ -2,6 +2,10 @@
 - [Code] Deprecated `ext` classes removed:
 	- `ParentApp` (used by the back button in the downloadable app) replaced by launcher loader parameters (`ToolsLauncher`)
 	- `ParentAppSystem` (used for saving images to camera roll) by runtime class lookups
+- [Code] Build process updated to no longer require an fla, and adding VS Code debug support (see README)
+	- as part of this the `asconfig.json` build target is now SWF 43 / Flash Player 32.0, and it outputs `dressroom.swf`
+- [Code] Fixed errors that prevented building in strict mode, and removed leftover item coloring code that was never used
+- [Bug] App no longer throws an error on load when opened outside of a browser (ex: Flash Player debugger)
 
 
 ## V1.6b - 1 May 2023

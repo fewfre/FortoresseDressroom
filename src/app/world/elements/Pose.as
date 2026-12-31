@@ -19,7 +19,7 @@ package app.world.elements
 			super();
 			_poseData = pPoseData;
 			
-			_pose = addChild( new pPoseData.itemClass() );
+			_pose = addChild( new pPoseData.itemClass() ) as MovieClip;
 			stop();
 		}
 		
@@ -83,7 +83,7 @@ package app.world.elements
 			if(pData) {
 				var tClass = pData.getPart(pID);
 				if(tClass) {
-					return pSkinPart.addChild( new tClass() );
+					return pSkinPart.addChild( new tClass() ) as MovieClip;
 				}
 			}
 			return null;

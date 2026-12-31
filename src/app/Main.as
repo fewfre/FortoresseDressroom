@@ -41,7 +41,7 @@ package app
 
 			BrowserMouseWheelPrevention.init(stage);
 
-			_loaderDisplay = addChild( new LoaderDisplay({ x:stage.stageWidth * 0.5, y:stage.stageHeight * 0.5 }) );
+			_loaderDisplay = addChild( new LoaderDisplay({ x:stage.stageWidth * 0.5, y:stage.stageHeight * 0.5 }) ) as LoaderDisplay;
 			
 			_startPreload();
 		}
@@ -87,7 +87,7 @@ package app
 			removeChild( _loaderDisplay );
 			_loaderDisplay = null;
 			
-			_world = addChild(new World(stage));
+			_world = addChild(new World(stage)) as World;
 		}
 		
 		/***************************

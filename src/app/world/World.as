@@ -1,7 +1,6 @@
 package app.world
 {
 	import com.adobe.images.*;
-	import com.piterwilson.utils.*;
 	import com.fewfre.display.*;
 	import com.fewfre.events.*;
 	import com.fewfre.utils.*;
@@ -36,11 +35,7 @@ package app.world
 		internal var linkTray		: LinkTray;
 		internal var _langScreen	: LangScreen;
 
-		internal var currentlyColoringType:String="";
-		internal var configCurrentlyColoringType:String;
-		
 		// Constants
-		public static const COLOR_PANE_ID = "colorPane";
 		public static const COLOR_FINDER_PANE_ID = "colorFinderPane";
 		
 		// Constructor
@@ -72,14 +67,14 @@ package app.world
 				skin:costumes.skins[costumes.defaultSkinIndex],
 				pose:costumes.poses[costumes.defaultPoseIndex],
 				params:parms
-			}));
+			})) as Character;
 
 			/****************************
 			* Setup UI
 			*****************************/
-			var tShop:RoundedRectangle = addChild(new RoundedRectangle({ x:450, y:10, width:ConstantsApp.SHOP_WIDTH, height:ConstantsApp.APP_HEIGHT }));
+			var tShop:RoundedRectangle = addChild(new RoundedRectangle({ x:450, y:10, width:ConstantsApp.SHOP_WIDTH, height:ConstantsApp.APP_HEIGHT })) as RoundedRectangle;
 			tShop.drawSimpleGradient(ConstantsApp.COLOR_TRAY_GRADIENT, 15, ConstantsApp.COLOR_TRAY_B_1, ConstantsApp.COLOR_TRAY_B_2, ConstantsApp.COLOR_TRAY_B_3);
-			_paneManager = tShop.addChild(new PaneManager());
+			_paneManager = tShop.addChild(new PaneManager()) as PaneManager;
 			
 			this.shopTabs = addChild(new ShopTabContainer({ x:375, y:10, width:70, height:ConstantsApp.APP_HEIGHT,
 				tabs:[
@@ -88,7 +83,7 @@ package app.world
 					{ text:"tab_guns", event:ITEM.OBJECT },
 					{ text:"tab_poses", event:ITEM.POSE }
 				]
-			}));
+			})) as ShopTabContainer;
 			this.shopTabs.addEventListener(ShopTabContainer.EVENT_SHOP_TAB_CLICKED, _onTabClicked);
 
 			// Toolbox
@@ -97,7 +92,7 @@ package app.world
 				onSave:_onSaveClicked, onAnimate:_onPlayerAnimationToggle, onRandomize:_onRandomizeDesignClicked,
 				onShare:_onShareButtonClicked, onScale:_onScaleSliderChange,
 				onShareCodeEntered:_onShareCodeEntered
-			}));
+			})) as Toolbox;
 			
 			var tLangButton = addChild(new LangButton({ x:22, y:pStage.stageHeight-17, width:30, height:25, origin:0.5 }));
 			tLangButton.addEventListener(ButtonBase.CLICK, _onLangButtonClicked);
@@ -118,13 +113,8 @@ package app.world
 			*****************************/
 			var tPane = null;
 			
-			tPane = _paneManager.addPane(COLOR_PANE_ID, new ColorPickerTabPane({}));
-			tPane.addEventListener(ColorPickerTabPane.EVENT_COLOR_PICKED, _onColorPickChanged);
-			tPane.addEventListener(ColorPickerTabPane.EVENT_DEFAULT_CLICKED, _onDefaultsButtonClicked);
-			tPane.addEventListener(ColorPickerTabPane.EVENT_EXIT, _onColorPickerBackClicked);
-			
 			tPane = _paneManager.addPane(COLOR_FINDER_PANE_ID, new ColorFinderPane({ }));
-			tPane.addEventListener(ColorPickerTabPane.EVENT_EXIT, _onColorFinderBackClicked);
+			tPane.addEventListener(ColorFinderPane.EVENT_EXIT, _onColorFinderBackClicked);
 
 			// Create the panes
 			var tTypes = [ ITEM.SKIN, ITEM.HAIR, ITEM.OBJECT, ITEM.POSE ], tData:ItemData, tType:String;
@@ -150,7 +140,6 @@ package app.world
 			var tPane:TabPane = new TabPane();
 			tPane.addInfoBar( new ShopInfoBar({ showEyeDropButton:pType!=ITEM.POSE }) );
 			_setupPaneButtons(tPane, costumes.getArrayByType(pType));
-			tPane.infoBar.colorWheel.addEventListener(ButtonBase.CLICK, function(){ _colorButtonClicked(pType); });
 			tPane.infoBar.imageCont.addEventListener(MouseEvent.CLICK, function(){ _removeItem(pType); });
 			tPane.infoBar.refreshButton.addEventListener(ButtonBase.CLICK, function(){ _randomItemOfType(pType); });
 			if(tPane.infoBar.eyeDropButton) {
@@ -283,7 +272,6 @@ package app.world
 				this.character.setItemData(tData);
 				
 				tInfoBar.addInfo( tData, costumes.getColoredItemImage(tData) );
-				tInfoBar.showColorWheel(costumes.getNumOfCustomColors(tButton.Image) > 0);
 			} else {
 				_removeItem(tType);
 			}
@@ -374,48 +362,7 @@ package app.world
 			}
 		//}END Get TabPane data
 
-		//{REGION Color Tab
-			private function _onColorPickChanged(pEvent:flash.events.DataEvent):void
-			{
-				var tVal:uint = uint(pEvent.data);
-
-				this.character.colorItem(this.currentlyColoringType, _paneManager.getPane(COLOR_PANE_ID).selectedSwatch, tVal.toString(16));
-				var tItem:MovieClip = this.character.getItemFromIndex(this.currentlyColoringType);
-				if (tItem != null) {
-					costumes.copyColor( tItem, getButtonArrayByType(this.currentlyColoringType)[ getCurItemID(this.currentlyColoringType) ].Image );
-					costumes.copyColor(tItem, getInfoBarByType( this.currentlyColoringType ).Image );
-					costumes.copyColor(tItem, _paneManager.getPane(COLOR_PANE_ID).infoBar.Image);
-				}
-				return;
-			}
-
-			private function _onDefaultsButtonClicked(pEvent:Event) : void
-			{
-				var tMC:MovieClip = this.character.getItemFromIndex(this.currentlyColoringType);
-				if (tMC != null)
-				{
-					costumes.colorDefault(tMC);
-					costumes.copyColor( tMC, getButtonArrayByType(this.currentlyColoringType)[ getCurItemID(this.currentlyColoringType) ].Image );
-					costumes.copyColor(tMC, getInfoBarByType(this.currentlyColoringType).Image);
-					costumes.copyColor(tMC, _paneManager.getPane(COLOR_PANE_ID).infoBar.Image);
-					_paneManager.getPane(COLOR_PANE_ID).setupSwatches( this.character.getColors(this.currentlyColoringType) );
-				}
-			}
-
-			private function _colorButtonClicked(pType:String) : void {
-				if(this.character.getItemFromIndex(pType) == null) { return; }
-
-				var tData:ItemData = getInfoBarByType(pType).data;
-				_paneManager.getPane(COLOR_PANE_ID).infoBar.addInfo( tData, costumes.getItemImage(tData) );
-				this.currentlyColoringType = pType;
-				_paneManager.getPane(COLOR_PANE_ID).setupSwatches( this.character.getColors(pType) );
-				_paneManager.openPane(COLOR_PANE_ID);
-			}
-
-			private function _onColorPickerBackClicked(pEvent:Event):void {
-				_paneManager.openPane(_paneManager.getPane(COLOR_PANE_ID).infoBar.data.type);
-			}
-
+		//{REGION Color Finder Tab
 			private function _eyeDropButtonClicked(pType:String) : void {
 				if(this.character.getItemData(pType) == null) { return; }
 
@@ -423,14 +370,13 @@ package app.world
 				var tItem:MovieClip = costumes.getColoredItemImage(tData);
 				var tItem2:MovieClip = costumes.getColoredItemImage(tData);
 				_paneManager.getPane(COLOR_FINDER_PANE_ID).infoBar.addInfo( tData, tItem );
-				this.currentlyColoringType = pType;
-				_paneManager.getPane(COLOR_FINDER_PANE_ID).setItem(tItem2);
+				(_paneManager.getPane(COLOR_FINDER_PANE_ID) as ColorFinderPane).setItem(tItem2);
 				_paneManager.openPane(COLOR_FINDER_PANE_ID);
 			}
 
 			private function _onColorFinderBackClicked(pEvent:Event):void {
 				_paneManager.openPane(_paneManager.getPane(COLOR_FINDER_PANE_ID).infoBar.data.type);
 			}
-		//}END Color Tab
+		//}END Color Finder Tab
 	}
 }
